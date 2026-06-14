@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Official Ikiygasima</title>
+    <style>
+        /* ================================================= */
+        /* GLOBAL LUXURY STYLES                              */
+        /* ================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* LAYAR MANAGEMENT */
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            background-color: #050505;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* MEDIA BACKGROUND */
+        .bg-image {
+            position: absolute;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .bg-image-dashboard {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            background-size: cover;
+            background-position: center;
+            transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .overlay {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0.7) 0%, rgba(5,5,5,0.95) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+
+        /* LOADING DESIGN */
+        .loader-box { text-align: center; }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(255, 0, 60, 0.1);
+            border-top: 4px solid #ff003c;
+            border-radius: 50%;
+            animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin: 0 auto 25px;
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3);
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .progress-bar {
+            width: 280px; height: 6px; 
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px; margin-top: 20px; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        #progress { width: 0%; height: 100%; background: #ff003c; box-shadow: 0 0 15px #ff003c; }
+
+        /* LUXURY BUTTONS */
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff003c 0%, #aa0025 100%);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 0, 60, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.4s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(255, 0, 60, 0.6);
+        }
+
+        .btn.hidden { display: none; }
+        .btn-toggle { padding: 10px 20px; background: #ffffff; color: #000; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .btn-toggle:hover { background: #e0e0e0; transform: translateY(-1px); }
+        .btn-danger { padding: 10px 20px; background: rgba(255, 0, 60, 0.05); color: #ff003c; border: 2px solid #ff003c; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .btn-danger:hover { background: #ff003c; color: #fff; box-shadow: 0 0 15px rgba(255, 0, 60, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen" class="screen active">
+        <img src="lote.jpeg" alt="" class="bg-image">
+        <div class="overlay">
+            <div class="loader-box">
+                <div class="spinner"></div>
+                <p style="font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 14px; color: rgba(255,255,255,0.8);">Silahkan Tunggu Sebentar...</p>
+                <div class="progress-bar"><div id="progress"></div></div>
+            </div>
+            <button id="btn-masuk" class="btn hidden">MASUK</button>
+        </div>
+    </div>
+    <style>
+        /* ================================================= */
+        /* SETUP PROFILE SCREEN                             */
+        /* ================================================= */
+        .form-container {
+            background: rgba(15, 15, 15, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 35px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 0, 60, 0.25);
+            width: 90%; max-width: 420px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .form-container h2 { 
+            margin-bottom: 30px; font-size: 20px; font-weight: 800;
+            color: #fff; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .input-group { text-align: left; margin-bottom: 25px; }
+        .input-group label { display: block; margin-bottom: 10px; color: #bbb; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+        .input-group input { 
+            width: 100%; padding: 15px; background: rgba(5, 5, 5, 0.5); 
+            border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; 
+            border-radius: 12px; outline: none; font-size: 15px; transition: all 0.3s;
+        }
+        .input-group input:focus { border-color: #ff003c; background: rgba(5, 5, 5, 0.8); }
+
+        /* PFP INTERACTIVE SELECTOR */
+        .pfp-selector { margin-bottom: 30px; text-align: left; }
+        .pfp-selector p { color: #bbb; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+        .pfp-options { display: flex; justify-content: space-between; gap: 12px; }
+        .pfp-option { cursor: pointer; width: 31%; position: relative; }
+        .pfp-option input { display: none; }
+        .pfp-option img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.05); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pfp-option input:checked + img { border-color: #ff003c; transform: scale(1.08); box-shadow: 0 0 20px rgba(255, 0, 60, 0.5); }
+
+        /* ================================================= */
+        /* PREMIUM DASHBOARD LAYOUT                          */
+        /* ================================================= */
+        .top-bar {
+            width: 100%; padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(5, 5, 5, 0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: absolute; top: 0; left: 0; z-index: 20;
+        }
+
+        .dashboard-container {
+            width: 100%; max-width: 650px;
+            margin-top: 85px; padding: 20px;
+            overflow-y: auto; height: calc(100vh - 85px); z-index: 5;
+        }
+
+        /* FRAME PROFIL DENGAN EFEK BLUR TRANSPARAN KACA */
+        .profile-frame {
+            position: relative; width: 100%; height: 180px;
+            border-radius: 24px; overflow: hidden;
+            background: rgba(10, 10, 10, 0.3); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); margin-bottom: 25px;
+        }
+
+        .profile-video-bg { width: 100%; height: 100%; object-fit: cover; opacity: 0.65; }
+        .profile-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, rgba(5,5,5,0.3) 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center;
+        }
+
+        .user-avatar { width: 75px; height: 75px; border-radius: 50%; object-fit: cover; border: 2px solid #ff003c; box-shadow: 0 0 15px rgba(255, 0, 60, 0.3); margin-bottom: 10px; }
+        #user-display-name { font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; }
+
+        /* TEKS MENGETIK OTOMATIS (TYPING TEXT) */
+        .typing-container {
+            margin-top: 5px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.5px; min-height: 18px; display: flex; align-items: center; justify-content: center;
+        }
+        .typed-text { color: #ff003c; font-weight: 700; }
+        .cursor { display: inline-block; width: 2px; background-color: #ff003c; margin-left: 3px; animation: blink 0.6s infinite; }
+        @keyframes blink { 50% { background-color: transparent; } }
+
+        /* CAROUSEL SLIDER AD */
+        .slider-container {
+            width: 100%; height: 150px; border-radius: 20px; overflow: hidden; margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+        .slider-track { display: flex; width: 300%; height: 100%; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { width: 33.333%; height: 100%; object-fit: cover; }
+
+        /* WELCOME TEXT */
+        .welcome-text {
+            text-align: center; margin-bottom: 25px;
+            background: rgba(15, 15, 15, 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 16px; border-radius: 16px; border: 1px solid rgba(255, 0, 60, 0.2);
+        }
+        .welcome-text h2 { font-size: 14px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* MENU GRID & LINKS */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        @media(max-width: 480px) { .menu-grid { grid-template-columns: 1fr; } }
+
+        .menu-card {
+            background: rgba(15, 15, 15, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05); padding: 20px; border-radius: 18px;
+            text-decoration: none; display: block; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative; overflow: hidden;
+        }
+
+        .menu-card:hover { background: rgba(255, 0, 60, 0.08); border-color: rgba(255, 0, 60, 0.4); transform: translateY(-4px); box-shadow: 0 12px 25px rgba(255, 0, 60, 0.2); }
+        .menu-card h3 { color: #ff003c; font-size: 14px; font-weight: 800; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .menu-card p { color: rgba(255, 255, 255, 0.6); font-size: 11px; line-height: 1.4; margin-bottom: 10px; }
+        
+        /* INDIKATOR KLIK */
+        .click-action { font-size: 10px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 4px; opacity: 0.8; }
+        .click-action::after { content: ' →'; color: #ff003c; font-weight: bold; }
+
+        .dashboard-container::-webkit-scrollbar { width: 4px; }
+        .dashboard-container::-webkit-scrollbar-thumb { background: rgba(255, 0, 60, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen" class="screen">
+        <div class="form-container">
+            <h2>SETUP PROFIL AWAL</h2>
+            <div class="input-group">
+                <label>Masukkan Nama Anda:</label>
+                <input type="text" id="username" placeholder="Nama Lengkap..." autocomplete="off">
+            </div>
+            <div class="pfp-selector">
+                <p>Pilih Foto Profil:</p>
+                <div class="pfp-options">
+                    <label class="pfp-option"><input type="radio" name="pfp-choice" value="PFP1.jpeg" checked><img src="PFP1.jpeg" alt="PFP1"></label>
+                    <label class="pfp-option"><input type="radio" name="pfp-choice" value="PFP2.jpeg"><img src="PFP2.jpeg" alt="PFP2"></label>
+                    <label class="pfp-option"><input type="radio" name="pfp-choice" value="PFP3.jpeg"><img src="PFP3.jpeg" alt="PFP3"></label>
+                </div>
+            </div>
+            <button id="btn-lanjut" class="btn">LANJUT KE DASHBOARD</button>
+        </div>
+    </div>
+    <div id="dashboard-screen" class="screen">
+        <div id="dashboard-bg" class="bg-image-dashboard"></div>
+        <header class="top-bar">
+            <button id="btn-change-bg" class="btn-toggle">Ganti Background</button>
+            <button id="btn-logout" class="btn-danger">LOGOUT</button>
+        </header>
+        <main class="dashboard-container">
+            
+            <div class="profile-frame">
+                <video src="kor.mp4" autoplay loop muted playsinline class="profile-video-bg"></video>
+                <div class="profile-overlay">
+                    <img id="user-display-pfp" src="PFP1.jpeg" alt="PFP" class="user-avatar">
+                    <h1 id="user-display-name">Nama Pengguna</h1>
+                    
+                    <div class="typing-container">
+                        <span>Halo, </span>&nbsp;<span id="typing-text" class="typed-text"></span><span class="cursor"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-track" id="slider-track">
+                    <img src="iklan1.jpeg" alt="Iklan 1" class="slide">
+                    <img src="iklan2.jpeg" alt="Iklan 2" class="slide">
+                    <img src="iklan3.jpeg" alt="Iklan 3" class="slide">
+                </div>
+            </div>
+
+            <div class="welcome-text">
+                <h2>Welcome to Dashboard Karya Ikiygasima</h2>
+            </div>
+
+            <div class="menu-grid">
+                <a href="https://webstoreigs.github.io/BELI-WEB/" target="_blank" class="menu-card">
+                    <h3>BUAT WEB</h3>
+                    <p>Layanan Pembuatan Website Profesional</p>
+                    <span class="click-action">Klik untuk mengunjungi</span>
+                </a>
+                <a href="https://webstoreigs.github.io/AI-IKIYU/" target="_blank" class="menu-card">
+                    <h3>AI GASIMA</h3>
+                    <p>Sistem Kecerdasan Buatan Pintar</p>
+                    <span class="click-action">Klik untuk mengunjungi</span>
+                </a>
+                <a href="https://webstoreigs.github.io/GASIMA-STOREE/" target="_blank" class="menu-card">
+                    <h3>PRODUK ROBLOX BUILD</h3>
+                    <p>Gasima Store Roblox Developer</p>
+                    <span class="click-action">Klik untuk mengunjungi</span>
+                </a>
+                <a href="https://webstoreigs.github.io/PORTOFOLIO-IKIYGASIMA-/" target="_blank" class="menu-card">
+                    <h3>PORTOFOLIO</h3>
+                    <p>Kumpulan Karya Terbaik Ikiygasima</p>
+                    <span class="click-action">Klik untuk mengunjungi</span>
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <audio id="bg-music" preload="auto"></audio>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const loadingScreen = document.getElementById("loading-screen");
+        const setupScreen = document.getElementById("setup-screen");
+        const dashboardScreen = document.getElementById("dashboard-screen");
+        const progressBar = document.getElementById("progress");
+        const btnMasuk = document.getElementById("btn-masuk");
+        const btnLanjut = document.getElementById("btn-lanjut");
+        const btnLogout = document.getElementById("btn-logout");
+        const btnChangeBg = document.getElementById("btn-change-bg");
+        const usernameInput = document.getElementById("username");
+        const userDisplayName = document.getElementById("user-display-name");
+        const userDisplayPfp = document.getElementById("user-display-pfp");
+        const sliderTrack = document.getElementById("slider-track");
+        const dashboardBg = document.getElementById("dashboard-bg");
+        const bgMusic = document.getElementById("bg-music");
+        const typingElement = document.getElementById("typing-text");
+
+        let currentSlide = 0;
+        let bgIndex = 1;
+        let musicIndex = 1;
+
+        const musicPlaylist = ["1.mp3", "2.mp3", "3.mp3"];
+
+        // DATA KATA-KATA KEREN TYPING EFFECT
+        const typingPhrases = [
+            "Ikiygasima hadir di sini...",
+            "Kreativitas tanpa batas bersama Ikiygasima.",
+            "Silahkan jelajahi karya-karya terbaik saya!",
+            "Temukan solusi digital impian Anda di sini."
+        ];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        // LOGIKA EFEK MENGETIK (TYPING EFFECT ENGINE)
+        function typeEffect() {
+            const currentPhrase = typingPhrases[phraseIndex];
+            
+            if (isDeleting) {
+                // Proses Menghapus Huruf
+                typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                // Proses Mengetik Huruf
+                typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            // Atur Kecepatan Mengetik / Menghapus
+            let typeSpeed = isDeleting ? 40 : 80;
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                // Jeda saat teks selesai diketik penuh sebelum dihapus kembali
+                typeSpeed = 2500; 
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                // Ganti ke kalimat berikutnya dalam daftar
+                phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+                typeSpeed = 500;
+            }
+
+            setTimeout(typeEffect, typeSpeed);
+        }
+
+        // LOADING SYSTEM (10 Detik Nyata)
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 1;
+            progressBar.style.width = progress + "%";
+            if (progress >= 100) {
+                clearInterval(interval);
+                document.querySelector(".spinner").style.display = "none";
+                document.querySelector(".loader-box p").innerText = "SIAP JELAJAHI!";
+                btnMasuk.classList.remove("hidden");
+            }
+        }, 100);
+
+        btnMasuk.addEventListener("click", () => {
+            loadingScreen.classList.remove("active");
+            checkAuth();
+        });
+
+        function checkAuth() {
+            const savedName = localStorage.getItem("gasima_user_name");
+            const savedPfp = localStorage.getItem("gasima_user_pfp");
+            const savedBg = localStorage.getItem("gasima_user_bg") || "baigron1.jpeg";
+
+            if (savedName && savedPfp) {
+                loadDashboard(savedName, savedPfp, savedBg);
+            } else {
+                setupScreen.classList.add("active");
+            }
+        }
+
+        btnLanjut.addEventListener("click", () => {
+            const name = usernameInput.value.trim();
+            const pfp = document.querySelector('input[name="pfp-choice"]:checked').value;
+            if(!name) { alert("Harap masukkan nama Anda terlebih dahulu!"); return; }
+
+            localStorage.setItem("gasima_user_name", name);
+            localStorage.setItem("gasima_user_pfp", pfp);
+            localStorage.setItem("gasima_user_bg", "baigron1.jpeg");
+
+            setupScreen.classList.remove("active");
+            loadDashboard(name, pfp, "baigron1.jpeg");
+        });
+
+        function loadDashboard(name, pfp, bg) {
+            userDisplayName.innerText = name;
+            userDisplayPfp.src = pfp;
+            dashboardBg.style.backgroundImage = `url('${bg}')`;
+            dashboardScreen.classList.add("active");
+            
+            // Jalankan Efek Mengetik Otomatis
+            typeEffect();
+
+            // Carousel Slider (7 Detik)
+            setInterval(() => {
+                currentSlide = (currentSlide + 1) % 3;
+                sliderTrack.style.transform = `translateX(-${(currentSlide * 100) / 3}%)`;
+            }, 7000);
+
+            // Musik Kontinu
+            bgMusic.src = musicPlaylist[musicIndex - 1];
+            bgMusic.play().catch(() => console.log("Menunggu interaksi user untuk memutar audio."));
+            bgMusic.onended = () => {
+                musicIndex = musicIndex === 1 ? 2 : 1;
+                bgMusic.src = musicPlaylist[musicIndex - 1];
+                bgMusic.play();
+            };
+        }
+
+        btnChangeBg.addEventListener("click", () => {
+            bgIndex = (bgIndex % 3) + 1;
+            const nextBg = `baigron${bgIndex}.jpeg`;
+            dashboardBg.style.backgroundImage = `url('${nextBg}')`;
+            localStorage.setItem("gasima_user_bg", nextBg);
+        });
+
+        btnLogout.addEventListener("click", () => {
+            if (confirm("Apakah Anda yakin ingin keluar?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        });
+    });
+    </script>
+</body>
+</html>
